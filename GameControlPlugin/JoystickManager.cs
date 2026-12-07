@@ -9,11 +9,23 @@ public static class JoystickManager
 {
     private static Plugin _plugin;
     private static uint _defaultJoystickId; 
-    private static readonly VJoyControllerManager VJoy = VJoyControllerManager.GetManager();
+    private static readonly VJoyControllerManager VJoy;
     private static readonly object Lock = new();
     private static readonly Dictionary<uint, Joystick> Joysticks = new ();
     private static readonly Dictionary<int, uint> JoystickIdHashMap = new ();
 
+    static JoystickManager()
+    {
+        try
+        {
+            VJoy = VJoyControllerManager.GetManager();
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"Could not initialise VJoyControllerManager: {ex}", ex);
+        }
+    }
+    
     public static void Dispose()
     {
         VJoy.Dispose();
@@ -113,10 +125,8 @@ public static class JoystickManager
         {
             var values = p.Split("=");
 
-            if (values.Length == 2 && values[0].Trim().ToLower() == "defaultvalue")
-            {
+            if (values.Length == 2 && values[0].Trim().ToLowerInvariant() == "defaultvalue")
                 return int.Parse(values[1]);
-            }
         }
 
         return null;

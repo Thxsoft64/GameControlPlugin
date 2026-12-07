@@ -97,10 +97,10 @@ public class GameControlPlugin : Plugin
                         if (str.Length > 0 && str[0] != '#')
                         {
                             var strArray = text.Split("=", StringSplitOptions.TrimEntries);
-                            var lower1 = strArray[0].ToLower();
+                            var lower1 = strArray[0].ToLowerInvariant();
                             if (strArray.Length == 2)
                             {
-                                var lower2 = strArray[1].Trim().ToLower();
+                                var lower2 = strArray[1].Trim().ToLowerInvariant();
                                 switch (lower1)
                                 {
                                     case "adjustmentspeed":
@@ -327,8 +327,7 @@ public class GameControlPlugin : Plugin
                                         }
                                     case "labelsize":
                                     case "ls":
-                                        var result4 = 14;
-                                        if (!int.TryParse(lower2, out result4))
+                                        if (!int.TryParse(lower2, out _))
                                         {
                                             OnPluginStatusChanged(Loupedeck.PluginStatus.Error, "Invalid Default Label Size (must be a number). Fix in settings.txt and restart.");
                                             continue;
@@ -338,11 +337,6 @@ public class GameControlPlugin : Plugin
                                         continue;
                                     case "rotarytype":
                                     case "rt":
-                                        if (!(lower2 == "gray"))
-                                        {
-                                            var num = lower2 == "g" ? 1 : 0;
-                                        }
-
                                         DefaultRotaryPath = EmbeddedResources.FindFile("GrayRotary.png");
                                         continue;
                                     case "tab":
@@ -414,16 +408,9 @@ public class GameControlPlugin : Plugin
 
     public override void Unload()
     {
+        JoystickManager.Dispose();
     }
-
-    private void OnApplicationStarted(object sender, EventArgs e)
-    {
-    }
-
-    private void OnApplicationStopped(object sender, EventArgs e)
-    {
-    }
-
+    
     public override void RunCommand(string commandName, string parameter)
     {
     }
@@ -455,7 +442,7 @@ public class GameControlPlugin : Plugin
         foreach (var parameter in text.Split(";", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             var strArray2 = parameter.Split("=", StringSplitOptions.TrimEntries);
-            var lower1 = strArray2[0].ToLower();
+            var lower1 = strArray2[0].ToLowerInvariant();
             
             if (strArray2.Length == 1)
             {
@@ -518,7 +505,7 @@ public class GameControlPlugin : Plugin
             else if (strArray2.Length == 2)
             {
                 var str = strArray2[1].Trim();
-                var lower2 = str.ToLower();
+                var lower2 = str.ToLowerInvariant();
                 switch (lower1)
                 {
                     case "vjoyid":
@@ -747,11 +734,6 @@ public class GameControlPlugin : Plugin
                         continue;
                     case "rotarytype":
                     case "rt":
-                        if (!(lower2 == "gray"))
-                        {
-                            var num = lower2 == "g" ? 1 : 0;
-                        }
-
                         commandInfo.RotaryPath = EmbeddedResources.FindFile("GrayRotary.png");
                         continue;
                     case "tab":
